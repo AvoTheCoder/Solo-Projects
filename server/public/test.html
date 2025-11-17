@@ -1,0 +1,16 @@
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+  const socket = io("http://localhost:3000");
+
+  socket.on("connect", () => {
+    console.log("Connected:", socket.id);
+
+    socket.emit("create_room", { roomId: "test123" });
+
+    socket.emit("video_play", { roomId: "test123", currentTime: 42 });
+
+    socket.on("video_play", (data) => {
+      console.log("Received play event:", data);
+    });
+  });
+</script>
