@@ -4,6 +4,9 @@ import http from "http";
 
 const app = express();
 
+// ✅ MUST BE ABOVE io.on(...)
+app.use(express.static("public"));  
+
 const server = http.createServer(app);
 const io = new Server(server);
 
@@ -19,7 +22,6 @@ app.get("/", (req, res) => res.send("SERVER IS LIVE!!!"));
 io.on("connection", (socket) => {
   console.log("a user connected");
 
-  // CREATE ROOM
   socket.on("create_room", ({ roomId }) => {
     rooms[roomId] = {
       users: [],
@@ -33,7 +35,6 @@ io.on("connection", (socket) => {
     console.log("Room created:", roomId);
   });
 
-  // JOIN ROOM
   socket.on("join_room", ({ roomId }) => {
     if (!rooms[roomId]) {
       socket.emit("Error message", "Room does not exist");
@@ -42,11 +43,9 @@ io.on("connection", (socket) => {
 
     socket.join(roomId);
     rooms[roomId].users.push(socket.id);
-
     io.to(roomId).emit("user_joined", socket.id);
   });
 
-  // VIDEO PLAY
   socket.on("video_play", ({ roomId, currentTime }) => {
     rooms[roomId].videoState = {
       ...rooms[roomId].videoState,
@@ -57,7 +56,6 @@ io.on("connection", (socket) => {
     socket.to(roomId).emit("video_play", { currentTime });
   });
 
-  // VIDEO PAUSE
   socket.on("video_pause", ({ roomId, currentTime }) => {
     rooms[roomId].videoState = {
       ...rooms[roomId].videoState,
@@ -68,7 +66,6 @@ io.on("connection", (socket) => {
     socket.to(roomId).emit("video_pause", { currentTime });
   });
 
-  // VIDEO SEEK
   socket.on("video_seek", ({ roomId, currentTime }) => {
     rooms[roomId].videoState = {
       ...rooms[roomId].videoState,
