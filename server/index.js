@@ -10,7 +10,9 @@ const io = new Server(server);
 // store all rooms
 const rooms = {};
 
-server.listen(3000);
+server.listen(3000, () => {
+  console.log("🚀 SERVER RUNNING ON PORT 3000");
+});
 
 app.get("/", (req, res) => res.send("SERVER IS LIVE!!!"));
 
@@ -64,5 +66,15 @@ io.on("connection", (socket) => {
     };
 
     socket.to(roomId).emit("video_pause", { currentTime });
+  });
+
+  // VIDEO SEEK
+  socket.on("video_seek", ({ roomId, currentTime }) => {
+    rooms[roomId].videoState = {
+      ...rooms[roomId].videoState,
+      currentTime,
+    };
+
+    socket.to(roomId).emit("video_seek", { currentTime });
   });
 });
